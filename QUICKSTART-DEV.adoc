@@ -28,7 +28,9 @@ just doctor     # self-diagnostic: checks just/git are present
 
 Prerequisites for the recipes that exist: **just** and **git**.
 `just assail` additionally needs the `panic-attack` tool; without it the
-recipe prints where to get it and does nothing.
+recipe prints where to get it and does nothing. The lint task below
+additionally needs **mise** (the tools listed in `mise.toml`
+include `bun`).
 
 == Recipes that exist
 
@@ -43,11 +45,34 @@ just must-check   # Contractile must-checks (from contractile.just)
 just trust-verify # Contractile trust checks (from contractile.just)
 ----
 
+== Lint that does exist
+
+There is no `just lint` recipe, but the root `mise.toml` defines a
+`[tasks.lint]` task (and a matching `[tasks.fmt]`), with Prettier
+declared in `package.json` and a `bun.lock` in the tree. The lint task
+runs exactly:
+
+[source,bash]
+----
+bun install --frozen-lockfile && bunx --no-install --bun prettier --check .
+----
+
+Run it through mise before submitting, especially when you have changed
+supported configuration or source files:
+
+[source,bash]
+----
+mise run lint
+----
+
 == Before submitting a PR
 
-There is no test suite or linter wired up at the root yet, so there is
-no local gate to run beyond `just doctor` and reading the change back.
-Say so in the PR rather than claiming checks passed.
+Run `mise run lint` (above) and `just doctor`, and read the change back.
+There is still no application test suite wired up at the root and no
+`just test` / `just build` recipe, so do not claim application tests
+passed. If you could not run the lint task (for example, mise or bun is
+unavailable), say so in the PR rather than claiming checks passed or
+skipping the lint guidance entirely.
 
 == Get help
 

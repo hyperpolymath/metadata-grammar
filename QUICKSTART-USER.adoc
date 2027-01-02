@@ -14,9 +14,17 @@ for the conceptual overview and practical guide.
 This repository is currently documentation, specification and design
 material. There is no runnable application to install or start: there are
 no `just setup`, `just run`, `just heal`, `just install`,
-`just stapeln-run` or `just uninstall` recipes, and no setup script.
-Earlier versions of this file promised those commands from an unfilled
-template; they do not exist.
+`just stapeln-run` or `just uninstall` recipes. Earlier versions of this
+file promised those commands from an unfilled template; they do not exist.
+
+There is a root `setup.sh`, but it is only a limited prerequisite
+bootstrap, not an application installer. It detects your shell and
+platform, installs `just` if it is missing (using your platform package
+manager, which may ask for `sudo`), and then, because there is no
+`just setup` or `just setup-dev` recipe here, falls back to running
+`just doctor`. It also writes an `INSTALL-SECURITY-REPORT.adoc` snapshot.
+It does not install or start a runnable application, because there is
+none in the tree yet.
 
 The `ffi/zig/` directory is likewise an uninstantiated template (it still
 contains `{{project}}` placeholders and refers to a header file that is
@@ -25,7 +33,8 @@ not in the tree), so it does not build as shipped.
 == Prerequisites
 
 * **just** — task runner (https://github.com/casey/just[install guide]),
-  only if you want the diagnostic recipes below
+  only if you want the diagnostic recipes below; `./setup.sh` (see above)
+  can install it for you, within its limited bootstrap scope
 * **git** — to clone the repository
 
 == Clone and look around
