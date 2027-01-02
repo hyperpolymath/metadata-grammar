@@ -1,111 +1,80 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
-// Template: QUICKSTART-DEV.adoc — clone → build → test → PR
-// Replace metadata-grammar, {{BUILD_CMD}}, {{TEST_CMD}}, {{LANG_STACK}} with actuals
 = metadata-grammar — Quick Start for Developers
 :toc:
 :toclevels: 2
 
-== Tech Stack
+== Current state, honestly
 
-{{LANG_STACK}}
+This repository is currently documentation, specification and design
+material. There is no buildable application in the tree yet: no `src/`
+directory, and `ffi/zig/` is an uninstantiated template (it still
+contains `{{project}}` placeholders, refers to an `include/` header that
+is not in the tree, and uses an older Zig build API), so it does not
+build as shipped. There are no `just setup-dev`, `just build`,
+`just test`, `just check`, `just lint`, `just panic-scan` recipes, and no
+`guix.scm` or `flake.nix` in the tree, so `guix shell` / `nix develop`
+have nothing to load here. Earlier versions of this file promised those
+commands from an unfilled template.
 
-== Set Up Development Environment
-
-=== Option A: Guix (preferred)
-
-[source,bash]
-----
-guix shell
-----
-
-=== Option B: Nix (fallback)
-
-[source,bash]
-----
-nix develop
-----
-
-=== Option C: Manual
+== Set up
 
 [source,bash]
 ----
 git clone https://github.com/hyperpolymath/metadata-grammar.git
 cd metadata-grammar
-just setup-dev
+just --list     # every recipe that actually exists
+just doctor     # self-diagnostic: checks just/git are present
 ----
 
-== Build
+Prerequisites for the recipes that exist: **just** and **git**.
+`just assail` additionally needs the `panic-attack` tool; without it the
+recipe prints where to get it and does nothing. The lint task below
+additionally needs **mise** (the tools listed in `mise.toml`
+include `bun`).
+
+== Recipes that exist
 
 [source,bash]
 ----
-{{BUILD_CMD}}
+just doctor       # Self-diagnostic
+just tour         # Guided tour of the codebase
+just help-me      # Platform context + issue-tracker address
+just assail       # panic-attacker scan (needs panic-attack installed)
+just llm-context  # Short project context dump
+just must-check   # Contractile must-checks (from contractile.just)
+just trust-verify # Contractile trust checks (from contractile.just)
 ----
 
-== Test
+== Lint that does exist
+
+There is no `just lint` recipe, but the root `mise.toml` defines a
+`[tasks.lint]` task (and a matching `[tasks.fmt]`), with Prettier
+declared in `package.json` and a `bun.lock` in the tree. The lint task
+runs exactly:
 
 [source,bash]
 ----
-{{TEST_CMD}}
+bun install --frozen-lockfile && bunx --no-install --bun prettier --check .
 ----
 
-== Project Structure
-
-[source]
-----
-metadata-grammar/
-├── src/                  # Source code
-├── src/abi/              # Idris2 ABI definitions (if applicable)
-├── ffi/zig/              # Zig FFI bridge (if applicable)
-├── tests/                # Test suite
-├── docs/                 # Documentation
-├── .machine_readable/    # Checkpoint files (STATE, META, ECOSYSTEM)
-├── Justfile              # Task runner recipes
-├── guix.scm              # Guix environment
-├── flake.nix             # Nix environment (fallback)
-└── 0-AI-MANIFEST.a2ml    # AI agent entry point
-----
-
-== Key Recipes
+Run it through mise before submitting, especially when you have changed
+supported configuration or source files:
 
 [source,bash]
 ----
-just build          # Build the project
-just test           # Run tests
-just doctor         # Self-diagnostic
-just lint           # Lint and format
-just panic-scan     # Security scan via panic-attacker
-just tour           # Guided tour of the codebase
+mise run lint
 ----
 
-== Before Submitting a PR
+== Before submitting a PR
 
-[source,bash]
-----
-just lint           # Format and lint
-just test           # All tests pass
-just panic-scan     # No new security issues
-----
+Run `mise run lint` (above) and `just doctor`, and read the change back.
+There is still no application test suite wired up at the root and no
+`just test` / `just build` recipe, so do not claim application tests
+passed. If you could not run the lint task (for example, mise or bun is
+unavailable), say so in the PR rather than claiming checks passed or
+skipping the lint guidance entirely.
 
-== Contractile Invariants
-
-Read `.machine_readable/MUST.contractile` before making changes.
-Key invariants that must never be violated:
-
-{{MUST_INVARIANTS}}
-
-== LLM/AI Agent Development
-
-If using an AI assistant, load the warmup context first:
-
-[source,bash]
-----
-just llm-context    # Outputs role-appropriate context
-----
-
-Or read `0-AI-MANIFEST.a2ml` and `.claude/CLAUDE.md` directly.
-
-== Get Help
+== Get help
 
 * **Architecture**: link:EXPLAINME.adoc[EXPLAINME.adoc]
-* **Wiki**: https://github.com/hyperpolymath/metadata-grammar/wiki
 * **Report issue**: `just help-me`
